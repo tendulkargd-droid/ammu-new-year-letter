@@ -34,6 +34,13 @@ jobs:
           mkdir -p _site
           cp index.html _site/
           mkdir -p _site/assets
+          # Copy regular image and audio assets into the published site.
+          if [ -d assets ]; then
+            find assets -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.mp3' -o -iname '*.ogg' -o -iname '*.m4a' \\) -print0 |
+              while IFS= read -r -d '' asset; do
+                cp "$asset" "_site/assets/$(basename "$asset")"
+              done
+          fi
           photo_archive=$(find . -maxdepth 1 -iname 'ammu-all-photos.zip' -print -quit)
           if [ -n "$photo_archive" ]; then
             mkdir -p /tmp/ammu-photos
@@ -43,7 +50,7 @@ jobs:
                 cp "$photo" "_site/assets/$(basename "$photo")"
               done
           fi
-          fixed_archive=$(find assets -maxdepth 1 -iname 'ammu-six-fixed-photos.zip' -print -quit)
+          fixed_archive=$(find . -maxdepth 2 -iname 'ammu-six-fixed-photos.zip' -print -quit)
           if [ -n "$fixed_archive" ]; then
             mkdir -p /tmp/ammu-fixed-photos
             unzip -o "$fixed_archive" -d /tmp/ammu-fixed-photos
@@ -67,8 +74,12 @@ jobs:
               rm -f "$jpg"
             fi
           done
-          echo "Published image files:"
+          echo "Published asset files:"
           find _site/assets -maxdepth 1 -type f -printf '%f\\n' | sort
+          test -s _site/assets/kadhir_90s_audio.mp3 || { echo "::error::Background music file is missing from _site/assets"; exit 1; }
+          for photo in 1000044561.jpg 1000044843.jpg 1000134720.jpg 1000134760.jpg 1000137314.jpg 1000167564.jpg 1000167565.jpg 1000167568.jpg 1000167569.jpg 1000167570.jpg 1000167571.jpg 1000167749.jpg 1000171374.jpg 1000205678.jpg 1000222275.jpg 1000222276.jpg 1000222277.jpg 1000222278.jpg 1000222280.jpg 1000222299.jpg 1000236100.jpg 1000236147.jpg 1000236158.jpg 1000236159.jpg 1000236161.jpg 1000236175.jpg 1000241153.jpg 1000260885.jpg 1000261084.jpg 1000261090.jpg 1000276910.jpg 1000276911.jpg 1000276912.jpg 1000276914.jpg 1000276915.jpg 1000276916.jpg 1000276917.jpg 1000276918.jpg; do
+            test -s "_site/assets/$photo" || { echo "::error::Missing gallery photo: $photo"; exit 1; }
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
