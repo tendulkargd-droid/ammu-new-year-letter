@@ -45,13 +45,21 @@ jobs:
           fi
           find _site/assets -type f -iname '*.heic' -print0 | while IFS= read -r -d '' photo; do
             jpg="${photo%.*}.jpg"
-            if heif-convert "$photo" "$jpg"; then
-              echo "Converted: $photo"
+            mime=$(file --brief --mime-type "$photo")
+            if [ "$mime" = "image/jpeg" ]; then
+              cp "$photo" "$jpg"
+              echo "Copied JPEG stored with HEIC extension: $photo"
+            elif heif-convert "$photo" "$jpg"; then
+              echo "Converted HEIC: $photo"
+            elif ffmpeg -y -i "$photo" "$jpg" >/dev/null 2>&1; then
+              echo "Converted with ffmpeg: $photo"
             else
-              echo "::warning::Could not convert $photo; continuing deployment."
+              echo "::warning::Could not decode $photo (detected $mime); leaving original untouched."
               rm -f "$jpg"
             fi
           done
+          echo "Published image files:"
+          find _site/assets -maxdepth 1 -type f -printf '%f\\n' | sort
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
