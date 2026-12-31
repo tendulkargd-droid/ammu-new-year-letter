@@ -1,4 +1,3 @@
-
 name: Publish Ammu Letter Website
 
 on:
@@ -27,13 +26,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract website ZIP
+      - name: Prepare website
         run: |
-          mkdir extracted _site
-          archive=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
-          unzip "$archive" -d extracted
-          site_index=$(find extracted -name index.html | head -n 1)
-          cp -R "$(dirname "$site_index")/." _site/
+          mkdir -p _site
+          if [ -f site/index.html ]; then
+            cp -R site/. _site/
+          else
+            mkdir extracted
+            archive=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+            unzip "$archive" -d extracted
+            site_index=$(find extracted -name index.html | head -n 1)
+            cp -R "$(dirname "$site_index")/." _site/
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
