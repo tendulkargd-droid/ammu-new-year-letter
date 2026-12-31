@@ -33,11 +33,16 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          mkdir -p _site/assets
           photo_archive=$(find . -maxdepth 1 -iname 'ammu-all-photos.zip' -print -quit)
           if [ -n "$photo_archive" ]; then
-            unzip -o "$photo_archive" -d _site/
+            mkdir -p /tmp/ammu-photos
+            unzip -o "$photo_archive" -d /tmp/ammu-photos
+            find /tmp/ammu-photos -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.heic' \\) -print0 |
+              while IFS= read -r -d '' photo; do
+                cp "$photo" "_site/assets/$(basename "$photo")"
+              done
           fi
-          mkdir -p _site/assets
           find _site/assets -type f -iname '*.heic' -print0 | while IFS= read -r -d '' photo; do
             jpg="${photo%.*}.jpg"
             if heif-convert "$photo" "$jpg"; then
