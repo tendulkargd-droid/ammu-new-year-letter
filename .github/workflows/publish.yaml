@@ -38,7 +38,7 @@ jobs:
           if [ -n "$photo_archive" ]; then
             mkdir -p /tmp/ammu-photos
             unzip -o "$photo_archive" -d /tmp/ammu-photos
-            find /tmp/ammu-photos -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.heic' \\) -print0 |
+            find /tmp/ammu-photos -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.heic' \) -print0 |
               while IFS= read -r -d '' photo; do
                 cp "$photo" "_site/assets/$(basename "$photo")"
               done
