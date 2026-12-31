@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - ammu-interactive-redesign
   workflow_dispatch:
 
 permissions:
@@ -24,15 +25,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Prepare website
+      - name: Install HEIC converter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libheif-examples
+      - name: Prepare website and photos
         run: |
           mkdir -p _site
           cp index.html _site/
-          if [ -d assets ]; then cp -R assets _site/assets; fi
-          photo_archive=$(find . -maxdepth 1 -iname 'ammu-photos.zip' -print -quit)
+          photo_archive=$(find . -maxdepth 1 -iname 'ammu-all-photos.zip' -print -quit)
           if [ -n "$photo_archive" ]; then
             unzip -o "$photo_archive" -d _site/
           fi
+          find _site/assets -type f -iname '*.heic' -print0 | while IFS= read -r -d '' photo; do
+            heif-convert "$photo" "${photo%.*}.jpg"
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
