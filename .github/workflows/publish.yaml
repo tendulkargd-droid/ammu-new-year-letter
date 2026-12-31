@@ -57,6 +57,11 @@ jobs:
           fi
           find _site/assets -type f -iname '*.heic' -print0 | while IFS= read -r -d '' photo; do
             jpg="${photo%.*}.jpg"
+            # Keep verified replacement JPGs; never overwrite or delete them during HEIC conversion.
+            if [ -s "$jpg" ]; then
+              echo "Keeping existing JPG replacement: $jpg"
+              continue
+            fi
             mime=$(file --brief --mime-type "$photo")
             if [ "$mime" = "image/jpeg" ]; then
               cp "$photo" "$jpg"
