@@ -52,12 +52,8 @@ jobs:
           fi
           fixed_archive=$(find . -maxdepth 2 -iname 'ammu-six-fixed-photos.zip' -print -quit)
           if [ -n "$fixed_archive" ]; then
-            mkdir -p /tmp/ammu-fixed-photos
-            unzip -o "$fixed_archive" -d /tmp/ammu-fixed-photos
-            find /tmp/ammu-fixed-photos -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
-              while IFS= read -r -d '' photo; do
-                cp "$photo" "_site/assets/$(basename "$photo")"
-              done
+            echo "Installing the six replacement JPGs from $fixed_archive"
+            unzip -o -j "$fixed_archive" '*/1000167571.jpg' '*/1000276911.jpg' '*/1000276912.jpg' '*/1000276916.jpg' '*/1000276917.jpg' '*/1000276918.jpg' -d _site/assets
           fi
           find _site/assets -type f -iname '*.heic' -print0 | while IFS= read -r -d '' photo; do
             jpg="${photo%.*}.jpg"
