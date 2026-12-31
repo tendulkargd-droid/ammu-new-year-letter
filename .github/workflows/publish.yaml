@@ -37,8 +37,15 @@ jobs:
           if [ -n "$photo_archive" ]; then
             unzip -o "$photo_archive" -d _site/
           fi
+          mkdir -p _site/assets
           find _site/assets -type f -iname '*.heic' -print0 | while IFS= read -r -d '' photo; do
-            heif-convert "$photo" "${photo%.*}.jpg"
+            jpg="${photo%.*}.jpg"
+            if heif-convert "$photo" "$jpg"; then
+              echo "Converted: $photo"
+            else
+              echo "::warning::Could not convert $photo; continuing deployment."
+              rm -f "$jpg"
+            fi
           done
       - name: Configure Pages
         uses: actions/configure-pages@v5
